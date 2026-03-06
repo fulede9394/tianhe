@@ -92,7 +92,7 @@ export default function MembersPage() {
 
           <div className="mt-5">
             <div className="text-xs text-muted-foreground mb-2">成员类型</div>
-            <Select value={category} onValueChange={(v) => setCategory(v as any)}>
+            <Select value={category} onValueChange={(v) => setCategory(v as MemberCategory | "全部")}>
               <SelectTrigger>
                 <SelectValue placeholder="选择成员类型" />
               </SelectTrigger>

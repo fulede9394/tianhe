@@ -4,16 +4,10 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn, formatDateTime } from "@/lib/utils";
 import { news } from "@/data/news";
 import { Link } from "wouter";
-import { format } from "date-fns";
-import { zhCN } from "date-fns/locale";
 import { Search } from "lucide-react";
-
-function formatDate(iso: string) {
-  return format(new Date(iso), "yyyy-MM-dd HH:mm", { locale: zhCN });
-}
 
 export default function NewsPage() {
   const [q, setQ] = useState("");
@@ -120,7 +114,7 @@ export default function NewsPage() {
                     <div className={cn("mt-2 text-sm", n.coverTone === "深" ? "text-white/75" : "text-muted-foreground")}>{n.summary}</div>
                     <div className={cn("mt-3 text-xs", n.coverTone === "深" ? "text-white/70" : "text-muted-foreground")}
                     >
-                      {formatDate(n.publishedAt)}
+                      {formatDateTime(n.publishedAt)}
                       {n.source ? ` · ${n.source}` : ""}
                     </div>
                   </div>

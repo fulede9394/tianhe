@@ -3,14 +3,15 @@
 // - Paper background + neon civic accent
 // - Asymmetric headline blocks
 
+import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Menu, Newspaper, Search, Users2, Boxes, Info } from "lucide-react";
+import { Menu, Newspaper, Search, Users2, Boxes, Home, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 const nav = [
-  { href: "/", label: "首页", icon: Info },
+  { href: "/", label: "首页", icon: Home },
   { href: "/about", label: "联盟介绍", icon: Info },
   { href: "/members", label: "联盟成员", icon: Users2 },
   { href: "/products", label: "数据产品", icon: Boxes },
@@ -44,6 +45,31 @@ function NavLinks({ className, onNavigate }: { className?: string; onNavigate?: 
   );
 }
 
+function MobileNav() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="md:hidden">
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger asChild>
+          <Button variant="outline" size="icon" aria-label="打开菜单">
+            <Menu className="h-5 w-5" />
+          </Button>
+        </SheetTrigger>
+        <SheetContent side="right" className="w-[86vw] sm:w-[420px]">
+          <SheetHeader>
+            <SheetTitle className="font-display">导航</SheetTitle>
+          </SheetHeader>
+          <div className="mt-4">
+            <NavLinks className="flex-col items-stretch" onNavigate={() => setOpen(false)} />
+          </div>
+        </SheetContent>
+      </Sheet>
+    </div>
+  );
+}
+
+const CURRENT_YEAR = new Date().getFullYear();
+
 export default function SiteLayout({
   title,
   subtitle,
@@ -71,23 +97,7 @@ export default function SiteLayout({
             <NavLinks />
           </div>
 
-          <div className="md:hidden">
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="outline" size="icon" aria-label="打开菜单">
-                  <Menu className="h-5 w-5" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="w-[86vw] sm:w-[420px]">
-                <SheetHeader>
-                  <SheetTitle className="font-display">导航</SheetTitle>
-                </SheetHeader>
-                <div className="mt-4">
-                  <NavLinks className="flex-col items-stretch" onNavigate={() => {}} />
-                </div>
-              </SheetContent>
-            </Sheet>
-          </div>
+          <MobileNav />
         </div>
       </header>
 
@@ -109,7 +119,7 @@ export default function SiteLayout({
         <div className="mx-auto max-w-6xl px-4 py-8 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
           <div className="text-sm">
             <div className="font-display">天河区数据资源产业联盟</div>
-            <div className="text-muted-foreground">© {new Date().getFullYear()} · 本站为原型示例，可替换为正式备案信息</div>
+            <div className="text-muted-foreground">© {CURRENT_YEAR} · 本站为原型示例，可替换为正式备案信息</div>
           </div>
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1"><Users2 className="h-4 w-4" />成员</span>
