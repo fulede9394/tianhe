@@ -1,32 +1,33 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Router, Route, Switch } from "wouter";
 import { useHashLocation } from "wouter/use-hash-location";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { ThemeProvider } from "@/contexts/ThemeContext";
-import HomePage from "@/pages/HomePage";
-import AboutPage from "@/pages/AboutPage";
-import MembersPage from "@/pages/MembersPage";
-import ProductsPage from "@/pages/ProductsPage";
-import NewsPage from "@/pages/NewsPage";
-import NewsDetailPage from "@/pages/NewsDetailPage";
-import NotFound from "@/pages/NotFound";
 
-// Use hash-based routing (/#/) to support opening index.html directly via file:// protocol
-// Tolerant routing: unmatched paths are treated as anchor sections (e.g., /#/services → scroll to #services)
-// For in-page anchors, use <Link href="/section"> instead of <a href="#section">
+const HomePage = lazy(() => import("@/pages/HomePage"));
+const AboutPage = lazy(() => import("@/pages/AboutPage"));
+const MembersPage = lazy(() => import("@/pages/MembersPage"));
+const ProductsPage = lazy(() => import("@/pages/ProductsPage"));
+const NewsPage = lazy(() => import("@/pages/NewsPage"));
+const NewsDetailPage = lazy(() => import("@/pages/NewsDetailPage"));
+const NotFound = lazy(() => import("@/pages/NotFound"));
+
 function AppRouter() {
   return (
     <Router hook={useHashLocation}>
-      <Switch>
-        <Route path="/" component={HomePage} />
-        <Route path="/about" component={AboutPage} />
-        <Route path="/members" component={MembersPage} />
-        <Route path="/products" component={ProductsPage} />
-        <Route path="/news" component={NewsPage} />
-        <Route path="/news/:id">{(p) => <NewsDetailPage id={p.id} />}</Route>
-        <Route component={NotFound} />
-      </Switch>
+      <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-muted-foreground">加载中…</div>}>
+        <Switch>
+          <Route path="/" component={HomePage} />
+          <Route path="/about" component={AboutPage} />
+          <Route path="/members" component={MembersPage} />
+          <Route path="/products" component={ProductsPage} />
+          <Route path="/news" component={NewsPage} />
+          <Route path="/news/:id">{(p) => <NewsDetailPage id={p.id} />}</Route>
+          <Route component={NotFound} />
+        </Switch>
+      </Suspense>
     </Router>
   );
 }

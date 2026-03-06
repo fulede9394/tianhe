@@ -27,14 +27,16 @@ export function ThemeProvider({
     document.documentElement.classList.add(theme);
   }, [theme]);
 
-  const toggleTheme = () => {
+  const toggleTheme = React.useCallback(() => {
     if (switchable) {
       setTheme((prev) => (prev === "light" ? "dark" : "light"));
     }
-  };
+  }, [switchable]);
+
+  const value = React.useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme]);
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={value}>
       {children}
     </ThemeContext.Provider>
   );

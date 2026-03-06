@@ -3,14 +3,9 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { news } from "@/data/news";
+import { formatDateTime } from "@/lib/utils";
 import { Streamdown } from "streamdown";
 import { Link } from "wouter";
-import { format } from "date-fns";
-import { zhCN } from "date-fns/locale";
-
-function formatDate(iso: string) {
-  return format(new Date(iso), "yyyy-MM-dd HH:mm", { locale: zhCN });
-}
 
 export default function NewsDetailPage({ id }: { id: string }) {
   const item = news.find((n) => n.id === id);
@@ -31,7 +26,7 @@ export default function NewsDetailPage({ id }: { id: string }) {
   }
 
   return (
-    <SiteLayout title={item.title} subtitle={`${formatDate(item.publishedAt)}${item.source ? ` · ${item.source}` : ""}`}>
+    <SiteLayout title={item.title} subtitle={`${formatDateTime(item.publishedAt)}${item.source ? ` · ${item.source}` : ""}`}>
       <div className="grid gap-6 lg:grid-cols-[1fr_0.38fr]">
         <Card className="p-6 rounded-3xl border-border bg-card">
           <div className="flex flex-wrap gap-2">

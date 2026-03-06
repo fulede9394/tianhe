@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import SiteLayout from "@/components/SiteLayout";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -13,14 +13,12 @@ import {
 } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
-import { cn } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 import { dataProducts } from "@/data/products";
 import { allianceMembers } from "@/data/members";
 import type { DataProduct, ProductType } from "@/data/types";
 import { Boxes, Building2, Search, Sparkles, Tags } from "lucide-react";
 import { Link, useLocation } from "wouter";
-import { format } from "date-fns";
-import { zhCN } from "date-fns/locale";
 
 const types: ProductType[] = ["数据集", "API", "数据报告", "数据应用", "算法/模型", "其他"];
 
@@ -37,24 +35,21 @@ function parseQuery(loc: string): Record<string, string> {
   return out;
 }
 
-function formatDate(iso: string) {
-  return format(new Date(iso), "yyyy-MM-dd", { locale: zhCN });
-}
-
 export default function ProductsPage() {
   const [loc] = useLocation();
-  const initialMember = useMemo(() => parseQuery(loc).member ?? "", [loc]);
+  const urlMember = useMemo(() => parseQuery(loc).member ?? "", [loc]);
 
   const [q, setQ] = useState("");
   const [type, setType] = useState<ProductType | "全部">("全部");
-  const [memberId, setMemberId] = useState<string | "全部">("全部");
+  const [memberId, setMemberId] = useState<string | "全部">(() => urlMember || "全部");
   const [activeTags, setActiveTags] = useState<string[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (initialMember) setMemberId(initialMember);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialMember]);
+  const memberMap = useMemo(() => {
+    const map = new Map<string, (typeof allianceMembers)[number]>();
+    for (const m of allianceMembers) map.set(m.id, m);
+    return map;
+  }, []);
 
   const memberOptions = useMemo(
     () =>
@@ -92,8 +87,8 @@ export default function ProductsPage() {
   const opened = useMemo(() => (openId ? dataProducts.find((p) => p.id === openId) : null), [openId]);
   const openedMember = useMemo(() => {
     if (!opened) return null;
-    return allianceMembers.find((m) => m.id === opened.memberId) ?? null;
-  }, [opened]);
+    return memberMap.get(opened.memberId) ?? null;
+  }, [opened, memberMap]);
 
   return (
     <SiteLayout
@@ -119,7 +114,7 @@ export default function ProductsPage() {
 
           <div className="mt-5">
             <div className="text-xs text-muted-foreground mb-2">产品类型</div>
-            <Select value={type} onValueChange={(v) => setType(v as any)}>
+            <Select value={type} onValueChange={(v) => setType(v as ProductType | "全部")}>
               <SelectTrigger>
                 <SelectValue placeholder="选择产品类型" />
               </SelectTrigger>
@@ -186,7 +181,7 @@ export default function ProductsPage() {
 
         <div className="grid gap-4">
           {list.map((p) => {
-            const m = allianceMembers.find((x) => x.id === p.memberId);
+            const m = memberMap.get(p.memberId);
             return (
               <Card key={p.id} className="p-6 rounded-3xl border-border bg-card">
                 <div className="flex items-start justify-between gap-4">
